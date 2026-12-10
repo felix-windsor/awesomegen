@@ -702,3 +702,19 @@ func TestMarkdownRendersTheCuratedTitleOfARepository(t *testing.T) {
 	// An entry without a title keeps the name of the repository.
 	require.Contains(t, md, "- [b/two](https://github.com/b/two)")
 }
+
+func TestMarkdownLinksPunctuationOnlyCategories(t *testing.T) {
+	md, err := Markdown(config.List{
+		Title: "Links",
+		Categories: []*config.Category{
+			{Name: "+++", Items: []*config.Item{{URL: "https://example.com/plus", Title: "Plus"}}},
+			{Name: "!!!", Items: []*config.Item{{URL: "https://example.com/bang", Title: "Bang"}}},
+		},
+	})
+	require.NoError(t, err)
+	require.NotContains(t, md, "](#)")
+	require.Contains(t, md, "### Section: +++")
+	require.Contains(t, md, "- [Section: +++](#section-)")
+	require.Contains(t, md, `### Section: \!\!\!`)
+	require.Contains(t, md, `- [Section: \!\!\!](#section--1)`)
+}

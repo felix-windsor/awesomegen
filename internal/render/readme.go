@@ -308,6 +308,11 @@ func itemKey(it *config.Item) string {
 func resolveSections(sections []*section, anchors *anchorSet) {
 	for _, s := range sections {
 		s.plain = plainText(s.plain)
+		// GitHub cannot link to an empty fragment. Keep the category name
+		// visible and give the rendered heading a word to anchor the link.
+		if !s.hideTitle && Anchor(s.plain) == "" {
+			s.plain = "Section: " + s.plain
+		}
 		s.title = markdownEscaper.Replace(s.plain)
 		if !s.hideTitle {
 			s.anchor = anchors.unique(s.plain)
